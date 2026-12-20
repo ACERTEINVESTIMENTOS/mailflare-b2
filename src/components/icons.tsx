@@ -171,11 +171,13 @@ import {
 	SmileyIcon,
 	TextAlignCenterIcon,
 	TextAlignRightIcon,
+	GridFourIcon,
 } from "@phosphor-icons/react/ssr";
 import type { IconProps, LucideIcon } from "./icons-types";
 import { createIcon } from "./icons-utils";
 import { DotsNineIconCustom, DotsThreeVerticalCustom } from "./icons-custom";
 
+export { CellMerge } from './icons-custom';
 export type { IconNode, IconProps, LucideIcon } from "./icons-types";
 
 export const HamburgerMenuIcon = forwardRef<SVGSVGElement, IconProps>(
@@ -339,6 +341,7 @@ export const Square = createIcon(SquareIcon, "Square");
 export const Star = createIcon(StarIcon, "Star");
 export const Strikethrough = createIcon(TextStrikethroughIcon, "Strikethrough");
 export const Table = createIcon(TableIcon, "Table");
+export const GridFour = createIcon(GridFourIcon, "GridFour");
 export const Tag = createIcon(TagSimpleIcon, "Tag");
 export const TextAlignJustify = createIcon(TextAlignJustifyIcon, "TextAlignJustify");
 export const Trash2 = createIcon(PhosphorTrashIcon, "Trash2");

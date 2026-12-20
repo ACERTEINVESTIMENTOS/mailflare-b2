@@ -8,7 +8,7 @@ import { ToolbarButton } from "./toolbar";
 import { getVisibleGroupCount } from "./toolbar-utils";
 import type { ToolbarGroupsProps } from "./types";
 
-export function ToolbarGroups({ groups, moreLabel, children }: ToolbarGroupsProps) {
+export function ToolbarGroups({ groups, moreLabel, moreButtonClassName, menuItemLayout, menuHighlight, children }: ToolbarGroupsProps) {
 	const rowRef = useRef<HTMLDivElement>(null);
 	const moreRef = useRef<HTMLDivElement>(null);
 	const [visible, setVisible] = useState(groups.length);
@@ -40,9 +40,9 @@ export function ToolbarGroups({ groups, moreLabel, children }: ToolbarGroupsProp
 			<div ref={moreRef} className="flex shrink-0 pl-1">
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
-					<ToolbarButton label={moreLabel} icon={<MoreVerticalOutline className="size-4" />} className="size-7 rounded-md data-[state=open]:bg-accent-tint" disabled={!overflow.length && !children} />
+					<ToolbarButton label={moreLabel} icon={<MoreVerticalOutline className="size-4" />} className={cn("size-7 rounded-md data-[state=open]:bg-accent-tint", moreButtonClassName)} disabled={!overflow.length && !children} />
 				</DropdownMenuTrigger>
-				<DropdownMenuContent density="compact" align="end">
+				<DropdownMenuContent density="compact" align="end" itemLayout={menuItemLayout} highlight={menuHighlight}>
 					{overflow.map(({ id, menuItems }, index) => (
 						<Fragment key={id}>
 							{index > 0 && <DropdownMenuSeparator />}

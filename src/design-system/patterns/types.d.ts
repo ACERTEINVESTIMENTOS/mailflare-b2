@@ -67,14 +67,21 @@ export type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "ari
 	"aria-label": string;
 };
 
+export type DropdownMenuItemLayout = "default" | "check";
+export type DropdownMenuHighlight = "accent" | "neutral";
+
 export type DropdownMenuContentProps = ComponentPropsWithoutRef<typeof Menu.Content> & {
 	variant?: "default" | "raised";
 	density?: "compact";
+	itemLayout?: DropdownMenuItemLayout;
+	highlight?: DropdownMenuHighlight;
 };
 
 export type DropdownMenuItemProps = ComponentPropsWithoutRef<typeof Menu.Item> & {
 	destructive?: boolean;
 	icon?: ReactNode;
+	/** Set to false for items with their own visual layout, such as a colour swatch. */
+	inset?: boolean;
 };
 
 export type DropdownMenuCheckboxItemProps = ComponentPropsWithoutRef<typeof Menu.CheckboxItem> & {
@@ -92,6 +99,8 @@ export type DropdownMenuSubTriggerProps = ComponentPropsWithoutRef<typeof Menu.S
 export type DropdownMenuSubContentProps = ComponentPropsWithoutRef<typeof Menu.SubContent> & {
 	variant?: "default" | "raised";
 	density?: "compact";
+	itemLayout?: DropdownMenuItemLayout;
+	highlight?: DropdownMenuHighlight;
 };
 
 export type ToolbarProps = HTMLAttributes<HTMLDivElement> & {
@@ -137,6 +146,9 @@ export type ToolbarGroupsProps = {
 	/** In priority order. A group moves into the menu as a unit. */
 	groups: { id: string; controls: ReactNode; menuItems: ReactNode }[];
 	moreLabel: string;
+	moreButtonClassName?: string;
+	menuItemLayout?: DropdownMenuItemLayout;
+	menuHighlight?: DropdownMenuHighlight;
 	children?: ReactNode;
 };
 

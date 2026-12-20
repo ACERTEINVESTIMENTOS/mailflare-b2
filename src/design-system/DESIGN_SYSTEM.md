@@ -341,11 +341,11 @@ Action menu. Long menus scroll inside the viewport.
 
 | Part | Props |
 | --- | --- |
-| `DropdownMenuContent` | `variant` `default` \| `raised` (above dialogs), `density="compact"` for dense controls |
-| `DropdownMenuItem` | `icon`, `destructive` |
-| `DropdownMenuCheckboxItem` | `checked`, `onCheckedChange`, optional `icon` before the label with the check mark at the end |
+| `DropdownMenuContent` | `variant` `default` \| `raised` (above dialogs), `density="compact"` for dense controls, `highlight="neutral"` for a muted surface on hover in compact menus, `itemLayout="check"` for a leading check column when the menu has selectable items and neutral selection text |
+| `DropdownMenuItem` | `icon`, `destructive`, `inset={false}` for custom visual items that fill the row |
+| `DropdownMenuCheckboxItem` | `checked`, `onCheckedChange`, and optional `icon` in the default layout |
 | `DropdownMenuLabel`, `DropdownMenuSeparator` | Group heading and rule |
-| `DropdownMenuSub`, `DropdownMenuSubTrigger`, `DropdownMenuSubContent` | Submenu; trigger takes `icon`, content takes `variant` and `density` |
+| `DropdownMenuSub`, `DropdownMenuSubTrigger`, `DropdownMenuSubContent` | The trigger takes `icon`. Submenu content takes `variant` and `density` and inherits the parent `itemLayout` and `highlight`. |
 
 ```tsx
 <DropdownMenu>
@@ -366,7 +366,7 @@ Row of icon actions, such as the one above an email. `Toolbar` needs `aria-label
 | --- | --- |
 | `ToolbarButton` | `label` (name and tooltip), `icon`, `hint` (tooltip override), `destructive`, `count` (badge), `tooltipClassName` |
 | `ToolbarOverflow` | `actions` (priority order; `id`, `label`, `icon`, `onSelect`, `group`, …), `moreLabel`, `children` (always in the menu), `disabled` |
-| `ToolbarGroups` | `groups` in priority order, each with `id`, `controls`, and matching `menuItems`. `moreLabel` names the overflow menu. `children` stay in the menu at every width. |
+| `ToolbarGroups` | `groups` in priority order, each with `id`, `controls`, and matching `menuItems`. `moreLabel` names the overflow menu. `moreButtonClassName` styles its trigger, `menuItemLayout` sets the row layout, and `menuHighlight` sets the hover tone. `children` stay in the menu at every width. |
 
 ```tsx
 <Toolbar aria-label={label}>
