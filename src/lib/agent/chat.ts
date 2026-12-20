@@ -1,4 +1,4 @@
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { MAX_CHAT_FILES } from "./file-utils";
 import { isOthersDraft } from "@/lib/email/draft-access";
 import { streamText, stepCountIs } from "ai";
@@ -71,7 +71,7 @@ function storedToolOutput(output: unknown): string {
 	return (output as { status?: unknown } | null)?.status === "pending_approval" ? content : content.slice(0, 12_000);
 }
 
-export async function createAgentChatStream(context: AgentToolContext, text: string, conversationId?: string, signal?: AbortSignal, timeZone?: string, currentMessageId?: string, temporaryMcpServers?: McpTemporaryServer[], resume?: boolean, files: AgentChatFile[] = []) {
+export async function createAgentChatStream(context: AgentToolContext, text: string, conversationId?: string, signal?: AbortSignal, timeZone?: string, currentMessageId?: string, temporaryMcpServers?: McpTemporaryServer[], resume?: boolean, files: AgentChatFile[] = [], branch?: { messageId: string; mode: "edit" | "regenerate" }) {
 	// The browser already hides pasted MCP tokens; this keeps them from the history and the provider regardless.
 	text = hideSecrets(parseMcpText(text).redacted);
 	timeZone = normalizeTimeZone(timeZone ?? context.timeZone);
@@ -95,9 +95,24 @@ export async function createAgentChatStream(context: AgentToolContext, text: str
 		conversation = await getAgentConversation(context, id);
 	}
 	if (!conversation) throw new Error("Cannot create conversation");
+	// Edit replaces a user message. Regenerate keeps it and drops the answer after it. Attached files stay.
+	let replayId: string | null = null;
+	if (branch) {
+		const rows = await db.select({ id: agentChatMessages.id, role: agentChatMessages.role, content: agentChatMessages.content, toolName: agentChatMessages.toolName }).from(agentChatMessages).where(eq(agentChatMessages.conversationId, conversation.id)).orderBy(asc(agentChatMessages.createdAt), asc(agentChatMessages.id));
+		const index = rows.findIndex((row) => row.id === branch.messageId && row.role === "user");
+		if (index < 0) throw new Error("Message not found");
+		const drop = rows.slice(branch.mode === "edit" ? index : index + 1).filter((row) => row.toolName !== FILES_TOOL_NAME).map((row) => row.id);
+		// D1 binds at most 100 parameters, so the ids go out in batches.
+		for (let start = 0; start < drop.length; start += 80) await db.delete(agentChatMessages).where(inArray(agentChatMessages.id, drop.slice(start, start + 80)));
+		if (branch.mode === "regenerate") {
+			replayId = branch.messageId;
+			text = rows[index]!.content;
+		}
+	}
 	const history = await db.select().from(agentChatMessages).where(eq(agentChatMessages.conversationId, conversation.id)).orderBy(desc(agentChatMessages.createdAt)).limit(30);
-	// Resuming continues the last reply after the user answered an approval, so there is no new message.
-	if (!resume) await db.insert(agentChatMessages).values({ id: newId("chat"), conversationId: conversation.id, role: "user", content: text });
+	// Resuming continues the last reply after the user answered an approval, so there is no new message. Regenerating reuses the one already stored.
+	const storedUserId = replayId ?? (!resume ? newId("chat") : null);
+	if (storedUserId && !replayId) await db.insert(agentChatMessages).values({ id: storedUserId, conversationId: conversation.id, role: "user", content: text });
 	const uploaded = files.length > 0;
 	// New files are stored with the chat, so later messages and resumed replies still have them.
 	if (files.length) await db.insert(agentChatMessages).values({ id: newId("chat"), conversationId: conversation.id, role: "tool", toolName: FILES_TOOL_NAME, content: JSON.stringify(files) });
@@ -107,7 +122,7 @@ export async function createAgentChatStream(context: AgentToolContext, text: str
 	const answered = await db.select({ content: agentChatMessages.content }).from(agentChatMessages).where(and(eq(agentChatMessages.conversationId, conversation.id), eq(agentChatMessages.toolName, "mcp_call_tool"))).orderBy(desc(agentChatMessages.createdAt)).limit(5);
 	const outcomes = mcpOutcomes(answered.map((row) => row.content), MAX_RESULT_CHARS);
 	const mcpNote = resume ? null : mcpMessageNote(mcpServers, text);
-	const prompt = history.reverse().filter((row) => row.role === "user" || row.role === "assistant").map((row) => ({ role: row.role as "user" | "assistant", content: row.content }));
+	const prompt = history.reverse().filter((row) => (row.role === "user" || row.role === "assistant") && row.id !== replayId).map((row) => ({ role: row.role as "user" | "assistant", content: row.content }));
 	// Notes about this turn go with the latest message and are never stored.
 	const filesNote = chatFilesNote(files);
 	const prepareStep = chatToolFilter({
@@ -154,6 +169,7 @@ export async function createAgentChatStream(context: AgentToolContext, text: str
 				emit({ type: "reclassify", text: content });
 			};
 			emit({ type: "conversation", conversationId: id });
+			if (storedUserId) emit({ type: "user", id: storedUserId });
 			try {
 				// The emails are written while the model streams the call's input, so progress is counted from that.
 				const batchRows = files.find((file) => file.kind === "table")?.content.split(/\r?\n/).filter((line) => line.trim()).length;

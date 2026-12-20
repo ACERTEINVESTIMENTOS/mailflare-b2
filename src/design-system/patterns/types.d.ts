@@ -69,6 +69,7 @@ export type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "ari
 
 export type DropdownMenuContentProps = ComponentPropsWithoutRef<typeof Menu.Content> & {
 	variant?: "default" | "raised";
+	density?: "compact";
 };
 
 export type DropdownMenuItemProps = ComponentPropsWithoutRef<typeof Menu.Item> & {
@@ -76,7 +77,9 @@ export type DropdownMenuItemProps = ComponentPropsWithoutRef<typeof Menu.Item> &
 	icon?: ReactNode;
 };
 
-export type DropdownMenuCheckboxItemProps = ComponentPropsWithoutRef<typeof Menu.CheckboxItem>;
+export type DropdownMenuCheckboxItemProps = ComponentPropsWithoutRef<typeof Menu.CheckboxItem> & {
+	icon?: ReactNode;
+};
 
 export type DropdownMenuLabelProps = ComponentPropsWithoutRef<typeof Menu.Label>;
 
@@ -88,6 +91,7 @@ export type DropdownMenuSubTriggerProps = ComponentPropsWithoutRef<typeof Menu.S
 
 export type DropdownMenuSubContentProps = ComponentPropsWithoutRef<typeof Menu.SubContent> & {
 	variant?: "default" | "raised";
+	density?: "compact";
 };
 
 export type ToolbarProps = HTMLAttributes<HTMLDivElement> & {
@@ -127,6 +131,13 @@ export type ToolbarOverflowProps = {
 	children?: ReactNode;
 	disabled?: boolean;
 	className?: string;
+};
+
+export type ToolbarGroupsProps = {
+	/** In priority order. A group moves into the menu as a unit. */
+	groups: { id: string; controls: ReactNode; menuItems: ReactNode }[];
+	moreLabel: string;
+	children?: ReactNode;
 };
 
 export type TableProps = ComponentPropsWithoutRef<"table"> & {

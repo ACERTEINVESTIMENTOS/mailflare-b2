@@ -22,6 +22,8 @@ const contentVariants = {
 // Long menus scroll inside the viewport instead of running off screen.
 const scrollClass = "max-h-[min(24rem,var(--radix-dropdown-menu-content-available-height))] overflow-y-auto";
 
+const compactClass = "min-w-40 rounded-lg p-1 [&_[role^=menuitem]]:rounded-md [&_[role^=menuitem]]:px-2 [&_[role^=menuitem]]:py-1.5 [&_[role^=menuitem][data-highlighted]]:bg-accent-tint [&_[role^=menuitem][data-state=checked]]:text-accent-strong [&_[role^=menuitem][aria-current=true]]:text-accent-strong";
+
 const itemClass =
 	"flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm outline-none data-[disabled]:cursor-not-allowed data-[disabled]:text-fg-subtle data-[highlighted]:bg-surface-muted";
 
@@ -51,14 +53,14 @@ export const DropdownMenuTrigger = Menu.Trigger;
  * @example
  * <DropdownMenuContent variant="raised" align="start">…</DropdownMenuContent>
  */
-export function DropdownMenuContent({ variant = "default", align = "end", sideOffset = 6, className, ...props }: DropdownMenuContentProps) {
+export function DropdownMenuContent({ variant = "default", density, align = "end", sideOffset = density === "compact" ? 3 : 6, className, ...props }: DropdownMenuContentProps) {
 	return (
 		<Menu.Portal>
 			<Menu.Content
 				align={align}
 				sideOffset={sideOffset}
 				collisionPadding={8}
-				className={cn(contentVariants[variant], scrollClass, className)}
+				className={cn(contentVariants[variant], scrollClass, density === "compact" && compactClass, className)}
 				{...props}
 			/>
 		</Menu.Portal>
@@ -90,13 +92,13 @@ export function DropdownMenuItem({ destructive = false, icon, className, childre
  * @example
  * <DropdownMenuCheckboxItem checked={on} onCheckedChange={setOn}>Show images</DropdownMenuCheckboxItem>
  */
-export function DropdownMenuCheckboxItem({ className, children, ...props }: DropdownMenuCheckboxItemProps) {
+export function DropdownMenuCheckboxItem({ icon, className, children, ...props }: DropdownMenuCheckboxItemProps) {
+	const indicator = <ItemIcon><Menu.ItemIndicator><Check className="h-4 w-4" /></Menu.ItemIndicator></ItemIcon>;
 	return (
 		<Menu.CheckboxItem className={cn(itemClass, className)} {...props}>
-			<ItemIcon>
-				<Menu.ItemIndicator><Check className="h-4 w-4" /></Menu.ItemIndicator>
-			</ItemIcon>
+			{icon ? <ItemIcon>{icon}</ItemIcon> : indicator}
 			<span className="min-w-0 flex-1">{children}</span>
+			{icon && indicator}
 		</Menu.CheckboxItem>
 	);
 }
@@ -151,13 +153,13 @@ export function DropdownMenuSubTrigger({ icon, className, children, ...props }: 
  * @example
  * <DropdownMenuSubContent variant="raised">…</DropdownMenuSubContent>
  */
-export function DropdownMenuSubContent({ variant = "default", sideOffset = 6, className, ...props }: DropdownMenuSubContentProps) {
+export function DropdownMenuSubContent({ variant = "default", density, sideOffset = density === "compact" ? 3 : 6, className, ...props }: DropdownMenuSubContentProps) {
 	return (
 		<Menu.Portal>
 			<Menu.SubContent
 				sideOffset={sideOffset}
 				collisionPadding={8}
-				className={cn(contentVariants[variant], scrollClass, className)}
+				className={cn(contentVariants[variant], scrollClass, density === "compact" && compactClass, className)}
 				{...props}
 			/>
 		</Menu.Portal>

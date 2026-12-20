@@ -5,6 +5,20 @@ import type { KeyboardEvent } from "react";
 import { mcpCallDetail } from "../../lib/agent/mcp/activity-utils.ts";
 import type { AgentActionProposal, AgentDraftAction, AgentEmailReference, AgentEvent, AgentMessage, AgentTurn, QueuedAgentMessage } from "./types";
 
+/** Sheets appends this to the message the model reads. The chat shows only what the person typed. */
+const SHEETS_SELECTION = "\n\nCurrent Sheets selection:";
+
+export function agentMessageText(text: string): string {
+	const at = text.indexOf(SHEETS_SELECTION);
+	return at < 0 ? text : text.slice(0, at).trimEnd();
+}
+
+/** Keeps a queued edit's hidden Sheets selection when the visible words change. */
+export function withSheetsSelection(visible: string, original: string): string {
+	const at = original.indexOf(SHEETS_SELECTION);
+	return at < 0 ? visible : visible.trimEnd() + original.slice(at);
+}
+
 export function enqueueAgentMessage(messages: QueuedAgentMessage[], text: string): QueuedAgentMessage[] {
 	return [...messages, { id: crypto.randomUUID(), text: text.trim() }];
 }
@@ -195,6 +209,20 @@ export function groupAgentMessages(messages: AgentMessage[]): AgentTurn[] {
 export function stripMarkdownTables(content: string): string {
 	const isRow = (line: string) => /^\s*\|.*\|\s*$/.test(line);
 	return content.split("\n").filter((line) => !isRow(line)).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+/** "Just now" within a minute, then minutes, hours, and after a day the full stamp the tooltip always shows. */
+export function agentChatTime(iso: string | undefined, now = Date.now()): { kind: "now" | "minutes" | "hours" | "date"; n?: number; full: string } | null {
+	if (!iso) return null;
+	const date = new Date(iso);
+	const time = date.getTime();
+	if (Number.isNaN(time)) return null;
+	const full = `${new Intl.DateTimeFormat("en-US", { hour: "2-digit", minute: "2-digit", hour12: true }).format(date)} ${new Intl.DateTimeFormat("en-US", { month: "short" }).format(date)}, ${String(date.getDate()).padStart(2, "0")} ${date.getFullYear()}`;
+	const seconds = Math.max(0, Math.floor((now - time) / 1000));
+	if (seconds < 60) return { kind: "now", full };
+	if (seconds < 3_600) return { kind: "minutes", n: Math.floor(seconds / 60), full };
+	if (seconds < 86_400) return { kind: "hours", n: Math.floor(seconds / 3_600), full };
+	return { kind: "date", full };
 }
 
 export function formatAgentDuration(durationMs: number): string {
