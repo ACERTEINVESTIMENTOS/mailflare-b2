@@ -1213,7 +1213,7 @@
 	"accounts.role.admin": "admin",
 	"accounts.role.user": "user",
 	"accounts.lockedAdmin": "Only the primary admin can open admin accounts",
-	"accounts.addTitle": "Add user account",
+	"accounts.addTitle": "New user",
 	"message.delivery.failedTitle": "Not sent",
 	"message.delivery.hidden": "Includes a delivery issue",
 	"message.delivery.unknownTitle": "Delivery unconfirmed",
