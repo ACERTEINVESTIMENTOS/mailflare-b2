@@ -232,14 +232,14 @@ export function formatAgentDuration(durationMs: number): string {
 	return `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, "0")}s`;
 }
 
-export const AGENT_CHANGE_TOOL_NAMES = ["star_emails", "snooze_emails", "move_to_folder", "set_follow_up", "create_inbox_rule", "unsubscribe_sender", "save_template", "add_note"] as const;
+export const AGENT_CHANGE_TOOL_NAMES = ["star_emails", "snooze_emails", "move_to_folder", "set_follow_up", "create_inbox_rule", "unsubscribe_sender", "save_template", "add_note", "disable_accounts", "create_accounts"] as const;
 
 export function isAgentChangeAction(action: string): action is typeof AGENT_CHANGE_TOOL_NAMES[number] {
 	return (AGENT_CHANGE_TOOL_NAMES as readonly string[]).includes(action);
 }
 
 export const AGENT_TOOL_NAMES = [
-	"list_emails", "get_current_email", "list_templates", "get_template", "read_file", "propose_emails", "read_attachment", "search_contacts", "list_folders", "list_follow_ups", "search_docs", ...AGENT_CHANGE_TOOL_NAMES, "mcp_list_servers", "mcp_list_tools", "mcp_call_tool", "get_email", "get_thread", "search_emails", "draft_email", "draft_reply", "mark_email_read", "move_email", "move_emails",
+	"list_emails", "get_current_email", "list_templates", "get_template", "read_file", "propose_emails", "read_attachment", "search_contacts", "list_folders", "list_follow_ups", "search_docs", "list_accounts", ...AGENT_CHANGE_TOOL_NAMES, "mcp_list_servers", "mcp_list_tools", "mcp_call_tool", "get_email", "get_thread", "search_emails", "draft_email", "draft_reply", "mark_email_read", "move_email", "move_emails",
 	"discard_draft", "get_schedule", "search_events", "get_event", "create_event", "update_events", "delete_events", "find_free_time", "get_calendars",
 ] as const;
 
