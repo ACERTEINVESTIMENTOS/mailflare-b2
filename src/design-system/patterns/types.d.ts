@@ -13,6 +13,10 @@ export type PageHeaderProps = {
 	/** Detail beyond the one-line description, behind an info icon. */
 	info?: string;
 	className?: string;
+	/** The page's one main button: beside the header when there is room, else floating at the bottom. */
+	primaryAction?: ReactNode;
+	/** Buttons or links at the right of the title. */
+	actions?: ReactNode;
 };
 
 export type SectionHeadingProps = PageHeaderProps & { level?: 2 | 3 };

@@ -218,10 +218,17 @@ White rounded container.
 ```
 
 ### PageHeader
-Page `h1` and description. Props: `title`, `description`, `className`.
+Page `h1`, description and actions, with `mt-6 mb-8` built in. Props: `title`, `description`, `actions`, `primaryAction`, `className`. Put the page's one main button (with any menu that belongs to it) in `primaryAction`: it sits level with the header at the top bar's right edge when there is room (and stays at the top while the page scrolls), else floats at the bottom of the content. Other links go in `actions`; never wrap the header.
 
 ```tsx
 <PageHeader title={t("activity.title")} description={t("activity.description")} />
+```
+
+### StickyPageTitle
+Small title that appears at the top of a scroll container once its `h1` has scrolled away. Used once, by the admin layout. Props: `root`.
+
+```tsx
+<main ref={setMain}><StickyPageTitle root={main} />{children}</main>
 ```
 
 ### SectionHeading
