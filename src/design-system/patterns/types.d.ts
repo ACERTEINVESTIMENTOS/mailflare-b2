@@ -134,6 +134,8 @@ export type ToolbarAction = {
 	disabled?: boolean;
 	destructive?: boolean;
 	count?: number;
+	/** In the overflow menu, listed after `children` under a divider. */
+	menuEnd?: boolean;
 };
 
 export type ToolbarOverflowProps = {
@@ -142,6 +144,8 @@ export type ToolbarOverflowProps = {
 	moreLabel: string;
 	/** Menu items that always stay in the menu, after the overflowed actions. */
 	children?: ReactNode;
+	/** Menu items that always stay at the very end, after any `menuEnd` actions. */
+	footer?: ReactNode;
 	disabled?: boolean;
 	className?: string;
 };

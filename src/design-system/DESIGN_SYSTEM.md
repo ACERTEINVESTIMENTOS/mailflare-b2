@@ -365,7 +365,7 @@ Row of icon actions, such as the one above an email. `Toolbar` needs `aria-label
 | Part | Props |
 | --- | --- |
 | `ToolbarButton` | `label` (name and tooltip), `icon`, `hint` (tooltip override), `destructive`, `count` (badge), `tooltipClassName` |
-| `ToolbarOverflow` | `actions` (priority order; `id`, `label`, `icon`, `onSelect`, `group`, `menu` (items the button opens; a side submenu in the overflow), `submenu` (side submenu in the overflow only), …), `moreLabel`, `children` (always in the menu), `disabled` |
+| `ToolbarOverflow` | `actions` (priority order; `id`, `label`, `icon`, `onSelect`, `group`, `menu` (items the button opens; a side submenu in the overflow), `submenu` (side submenu in the overflow only), …), `moreLabel`, `children` (always in the menu), `menuEnd` on an action (listed after `children` under a divider), `footer` (always last in the menu), `disabled` |
 | `ToolbarGroups` | `groups` in priority order, each with `id`, `controls`, and matching `menuItems`. `moreLabel` names the overflow menu. `moreButtonClassName` styles its trigger, `menuItemLayout` sets the row layout, and `menuHighlight` sets the hover tone. `children` stay in the menu at every width. |
 
 ```tsx
